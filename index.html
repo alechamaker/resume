@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title></title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="glcanvas"></canvas>
+    <script src="wasm_exec.js"></script>
+    <script>
+        const go = new Go();
+        window.goReady = new Promise(resolve => {
+            window.onGoReady = resolve;
+        });
+
+
+        WebAssembly.instantiateStreaming(fetch("main.wasm"), go.importObject).then(async (result) => {
+            go.run(result.instance);
+            await window.goReady;
+            console.log('Go WASM ready');
+            window.addEventListener('resize', () => {
+                const dpr = window.devicePixelRatio;
+                const width = Math.floor(window.innerWidth * dpr);
+                const height = Math.floor(window.innerHeight * dpr);
+                window.updateProjection(width, height);
+            });
+        }).catch(err => console.error('WASM load error:', err));
+    </script>
+    <div class="sliderContainer">
+      <input class="slider" id="timeSlider" type="range" min="1" max="25" value="1">
+      <div class="sliderLabel" id="timeSliderValue"></div>
+      <input class="slider" id="sunSlider" type="range" min="0" max="255" value="1">
+      <div class="sliderLabel" id="sunSliderValue"></div>
+    </div>
+
+    <div class="audioContainer">
+      <audio id="bgAudio" controls="" loop="" autoplay="">
+        <source src="freefall.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+      </audio>
+    </div>
+</body>
+</html>
